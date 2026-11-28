@@ -4,8 +4,7 @@
 Option:
     --pass=     unless provided, will ask interactively
     --email=    unless provided, will ask interactively
-    --domain=   unless provided, will ask interactively
-                DEFAULT=www.example.com
+    --domain=   hostname or IP address used to open Drupal
 """
 
 import sys
@@ -14,6 +13,9 @@ from libinithooks import inithooks_cache
 import time
 import shutil
 import os
+import ipaddress
+import re
+from urllib.parse import urlsplit
 from pwd import getpwnam
 from grp import getgrnam
 
@@ -29,7 +31,27 @@ def usage(s=None):
     print(__doc__, file=sys.stderr)
     sys.exit(1)
 
-DEFAULT_DOMAIN="www.example.com"
+def site_host(value):
+    """Return a validated host for Drupal's trusted-host pattern."""
+    error = "Enter the hostname or IP address people use to open Drupal."
+    try:
+        address = urlsplit('//' + value.strip())
+        host, port = address.hostname, address.port
+    except ValueError:
+        return None, error
+    if (not host or port == 0 or address.username or address.password or
+            address.path or address.query or address.fragment):
+        return None, error
+    host = host.lower().rstrip('.')
+    if host in ('default', 'example.com', 'www.example.com'):
+        return None, error
+    try:
+        host = str(ipaddress.ip_address(host))
+    except ValueError:
+        if (len(host) > 253 or not all(re.fullmatch(
+                r'(?!-)[a-z0-9-]{1,63}(?<!-)', label) for label in host.split('.'))):
+            return None, error
+    return host, None
 
 def main():
     try:
@@ -69,17 +91,28 @@ def main():
 
     inithooks_cache.write('APP_EMAIL', email)
 
+    if domain.upper() == 'DEFAULT' and os.environ.get('_TURNKEY_INIT') and sys.stdin.isatty():
+        domain = ''
+
     if not domain:
         if 'd' not in locals():
             d = Dialog('TurnKey Linux - First boot configuration')
-
-        domain = d.get_input(
-            "Drupal 11 Domain",
-            "Enter the domain to serve Drupal.",
-            DEFAULT_DOMAIN)
-
-    if domain == "DEFAULT":
-        domain = DEFAULT_DOMAIN
+        current, _ = site_host(inithooks_cache.read('APP_DOMAIN') or '')
+        while True:
+            value = d.get_input(
+                "Drupal 11 address",
+                "Enter the hostname or IP address people use to open Drupal. "
+                "You can change it later in Advanced Menu > Reconfigure.",
+                current or '')
+            domain, error = site_host(value)
+            if not error:
+                break
+            d.error(error)
+    else:
+        domain, error = site_host(domain)
+        if error:
+            print('Invalid Drupal address: ' + error, file=sys.stderr)
+            sys.exit(1)
 
     inithooks_cache.write('APP_DOMAIN', domain)
 
@@ -101,7 +134,7 @@ def main():
     conf = '/var/www/drupal10/web/sites/default/settings.php'
     conf_tmp = f'{conf}.tmp'
     shutil.move(conf, conf_tmp)
-    domain = domain.replace('.', r'\.')
+    domain = re.escape(domain)
     with open(conf_tmp) as fob_tmp:
         with open(conf, 'w') as fob:
             for line in fob_tmp:
@@ -120,6 +153,10 @@ def main():
     gid = getgrnam('www-data').gr_gid
     os.chown(conf, uid, gid)
     os.chmod(conf, 0o444)
+    # PHP's Apache opcache can retain the previous trusted-host pattern after
+    # settings.php is replaced. Restart only when Apache is already running.
+    if subprocess.run(['systemctl', 'is-active', '--quiet', 'apache2']).returncode == 0:
+        subprocess.run(['systemctl', 'restart', 'apache2'], check=True)
     print('Data updated; clearing caches')
     subprocess.run(['/etc/cron.hourly/drupal10'], check=True)
 

@@ -7,6 +7,9 @@ turnkey-drupal11-19.1 (1) turnkey; urgency=low
 
   * Fix welcome-page links to the administration and content forms.
 
+  * Ask for the Drupal address during setup so trusted-host validation accepts
+    the address visitors use.
+
  -- TurnKey Linux release engineering <release@turnkeylinux.org>  Sat, 28 Nov 2026 00:00:00 +0000
 
 turnkey-drupal10-19.0 (1) turnkey; urgency=low
