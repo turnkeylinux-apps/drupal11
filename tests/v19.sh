@@ -4,7 +4,7 @@ umask 077
 
 result=${TKL_TEST_RESULT:?TKL_TEST_RESULT is required}
 app_password=${TKL_TEST_APP_PASS:?TKL_TEST_APP_PASS is required}
-base=https://localhost
+base=${TKL_TEST_BASE:?TKL_TEST_BASE must be the configured HTTPS site address}
 cookie=/tmp/tkl-drupal10-cookie.$$
 page=/tmp/tkl-drupal10-page.$$
 headers=/tmp/tkl-drupal10-headers.$$
