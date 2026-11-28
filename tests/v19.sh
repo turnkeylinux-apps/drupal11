@@ -49,7 +49,7 @@ for package_version in \
     'drupal/imce 3.1.5' \
     'drupal/pathauto 1.15.0' \
     'drupal/token 1.17.0' \
-    'guzzlehttp/guzzle 7.15.3'; do
+    'guzzlehttp/guzzle 7.17.0'; do
     read -r package expected <<<"$package_version"
     actual=$(turnkey-composer show "$package" --format=json | \
         php -r '$j=json_decode(stream_get_contents(STDIN), true); echo preg_replace("/^[*v ]+/", "", $j["versions"][0]);')
@@ -156,5 +156,5 @@ runtime_checks=normal init; firstboot; HTTPS administrator login; Drupal page cr
 updater_command=turnkey-composer audit --locked; turnkey-composer update drupal/core-* --with-all-dependencies --dry-run; apt-get update
 updater_result=Composer audit passed; supervised Drupal core update resolved successfully without changing the lock file; signed Trixie metadata refreshed
 updater_channel=official Drupal Composer repository, Packagist, and signed Debian and TurnKey Trixie APT repositories
-integrity_evidence=Composer validated the lock file and exact installed versions, including Drupal core-recommended's patched Guzzle 7.15.3; APT accepted signed Trixie metadata; no Bookworm source remained
+integrity_evidence=Composer validated the lock file and exact installed versions, including Drupal core-recommended's Guzzle 7.17.0; APT accepted signed Trixie metadata; no Bookworm source remained
 EOF
