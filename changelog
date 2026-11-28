@@ -7,6 +7,8 @@ turnkey-drupal11-19.1 (1) turnkey; urgency=low
 
   * Fix welcome-page links to the administration and content forms.
 
+  * Show the full welcome instructions on the front page.
+
   * Provide basic page and article content types for new sites.
 
   * Ask for the Drupal address during setup so trusted-host validation accepts
