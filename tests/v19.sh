@@ -4,7 +4,16 @@ umask 077
 
 result=${TKL_TEST_RESULT:?TKL_TEST_RESULT is required}
 app_password=${TKL_TEST_APP_PASS:?TKL_TEST_APP_PASS is required}
-base=${TKL_TEST_BASE:?TKL_TEST_BASE must be the configured HTTPS site address}
+if [[ -n ${TKL_TEST_BASE:-} ]]; then
+    base=$TKL_TEST_BASE
+else
+    # Exercise the configured trusted host locally without relying on DNS.
+    test_host=$(python3 -c 'from libinithooks import inithooks_cache; print(inithooks_cache.read("APP_DOMAIN") or "")')
+    test -n "$test_host"
+    [[ $test_host != *:* ]] || test_host="[$test_host]"
+    base="https://$test_host"
+    curl() { command curl --noproxy '*' --connect-to "$test_host:443:127.0.0.1:443" "$@"; }
+fi
 cookie=/tmp/tkl-drupal10-cookie.$$
 page=/tmp/tkl-drupal10-page.$$
 headers=/tmp/tkl-drupal10-headers.$$
