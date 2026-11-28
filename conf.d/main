@@ -60,6 +60,11 @@ turnkey-drush site-install standard -y \
     --site-name='TurnKey Drupal 11' \
     --db-url=mysql://$DB_USER:$DB_PASS@localhost/$DB_NAME
 
+# Drupal 11.4's standard profile no longer creates these content types.
+# Restore the page and article workflows expected by the appliance.
+turnkey-drush recipe "$WEBROOT/web/core/recipes/page_content_type" -y
+turnkey-drush recipe "$WEBROOT/web/core/recipes/article_content_type" -y
+
 turnkey-drush en -y \
     ctools \
     field_group \
