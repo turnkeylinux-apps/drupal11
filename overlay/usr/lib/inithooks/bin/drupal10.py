@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Set Drupal10 admin password, email and domain to serve
+"""Set Drupal admin password, email and domain to serve
 
 Option:
     --pass=     unless provided, will ask interactively
@@ -54,16 +54,16 @@ def main():
     if not password:
         d = Dialog('TurnKey Linux - First boot configuration')
         password = d.get_password(
-            "Drupal10 Password",
-            "Enter new password for the Drupal10 'admin' account.")
+            "Drupal 11 Password",
+            "Enter new password for the Drupal 'admin' account.")
 
     if not email:
         if 'd' not in locals():
             d = Dialog('TurnKey Linux - First boot configuration')
 
         email = d.get_email(
-            "Drupal10 Email",
-            "Enter email address for the Drupal10 'admin' account.",
+            "Drupal 11 Email",
+            "Enter email address for the Drupal 'admin' account.",
 
             "admin@example.com")
 
@@ -74,8 +74,8 @@ def main():
             d = Dialog('TurnKey Linux - First boot configuration')
 
         domain = d.get_input(
-            "Drupal10 Domain",
-            "Enter the domain to serve Drupal10.",
+            "Drupal 11 Domain",
+            "Enter the domain to serve Drupal.",
             DEFAULT_DOMAIN)
 
     if domain == "DEFAULT":

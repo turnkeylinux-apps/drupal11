@@ -1,8 +1,8 @@
 #!/bin/bash -e
 # reconfigure: yes
-# reconfigure-title: Drupal 10
+# reconfigure-title: Drupal 11
 # reconfigure-description: Change the administrator password, email and site address.
-# set Drupal 10 admin password, email and domain
+# set Drupal admin password, email and domain
 
 . /etc/default/inithooks
 

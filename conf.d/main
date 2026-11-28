@@ -24,10 +24,10 @@ sed -i "s|^memory_limit.*|memory_limit = 64M|" /etc/php/${PHP_V}/apache2/php.ini
 export HTTPS_PROXY_REQUEST_FULLURI=false # work around composer not working behind proxy
 export COMPOSER_MEMORY_LIMIT=-1 # temporarily disable composer memory limits during install
 
-# install drupal10
+# Install Drupal, retaining the existing appliance's filesystem layout.
 mkdir -p $WEBROOT
 chown $WEB_USER:$WEB_USER $WEBROOT
-turnkey-composer create-project drupal/recommended-project:10.6.15 $WEBROOT --no-dev --no-interaction
+turnkey-composer create-project drupal/recommended-project:11.4.14 $WEBROOT --no-dev --no-interaction
 
 cd $WEBROOT
 
@@ -57,7 +57,7 @@ turnkey-composer require --no-interaction --update-no-dev \
 turnkey-drush site-install standard -y \
     --account-name=$ADMIN_NAME \
     --account-pass=$ADMIN_PASS \
-    --site-name='TurnKey Drupal 10' \
+    --site-name='TurnKey Drupal 11' \
     --db-url=mysql://$DB_USER:$DB_PASS@localhost/$DB_NAME
 
 turnkey-drush en -y \
@@ -83,7 +83,7 @@ cat >> $CONF << EOF
 /**
  * Disable Poor Man's Cron:
  *
- * Drupal 10 enables the built-in Poor Man's Cron by default.
+ * Drupal enables the built-in Poor Man's Cron by default.
  * Poor Man's Cron relies on site activity to trigger Drupal's cron,
  * and is not well suited for low activity websites.
  *
@@ -111,7 +111,7 @@ chmod +x $CRON_DRUPAL
 
 # Create the welcome page through Drupal so entity revisions and field storage
 # remain consistent with the installed schema.
-WELCOME='<p>Please follow these steps to set up and start using your website:</p><ol><li><strong>Configure your website:</strong> To get started, log in as <b>admin</b> and visit the <a href=\"/admin\">administration section</a>, where you can customize and configure all aspects of your website.</li><li><strong>Start posting content:</strong> When ready, delete this welcome and <a href=\"/node/add\">create content</a> for your website.</li></ol><p>For more information, please refer to the <a href=\"https://www.turnkeylinux.org/drupal10\">TurnKey Drupal10 release notes</a>, <a href=\"/admin/help\">help section</a>, or the <a href=\"https://drupal.org/handbooks\">online Drupal handbooks</a>. You may also post at the <a href=\"https://drupal.org/forum\">Drupal forum</a>, or view the wide range of <a href=\"https://drupal.org/support\">other support options</a> available.</p>'
+WELCOME='<p>Please follow these steps to set up and start using your website:</p><ol><li><strong>Configure your website:</strong> To get started, log in as <b>admin</b> and visit the <a href="/admin">administration section</a>, where you can customize and configure all aspects of your website.</li><li><strong>Start posting content:</strong> When ready, delete this welcome and <a href="/node/add">create content</a> for your website.</li></ol><p>For more information, please refer to the <a href="https://www.turnkeylinux.org">TurnKey Linux website</a>, <a href="/admin/help">help section</a>, or the <a href="https://drupal.org/handbooks">online Drupal handbooks</a>. You may also post at the <a href="https://drupal.org/forum">Drupal forum</a>, or view the wide range of <a href="https://drupal.org/support">other support options</a> available.</p>'
 WELCOME_B64=$(printf '%s' "$WELCOME" | base64 -w0)
 turnkey-drush php:eval "\$node = \\Drupal\\node\\Entity\\Node::create(['type' => 'page', 'title' => 'Welcome to TurnKey Drupal', 'body' => ['value' => base64_decode('$WELCOME_B64'), 'format' => 'basic_html'], 'status' => 1, 'promote' => 1]); \$node->save();"
 

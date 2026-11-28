@@ -36,7 +36,7 @@ cd /var/www/drupal10
 drupal_version=$(turnkey-drush status --field=drupal-version)
 drush_version=$(turnkey-composer show drush/drush --format=json | \
     php -r '$j=json_decode(stream_get_contents(STDIN), true); echo preg_replace("/^[*v ]+/", "", $j["versions"][0]);')
-test "$drupal_version" = 10.6.15
+test "$drupal_version" = 11.4.14
 test "$drush_version" = 13.7.6
 turnkey-composer validate --no-check-publish --no-interaction >/dev/null
 turnkey-composer install --dry-run --no-dev --no-interaction >/dev/null
@@ -73,6 +73,8 @@ test "$(turnkey-drush php:eval 'echo posix_geteuid();')" = \
 curl --insecure --fail --silent --show-error --location \
     "$base/" >"$page"
 grep -Fq 'Welcome to TurnKey Drupal' "$page"
+grep -Fq 'href="/admin"' "$page"
+grep -Fq 'href="/node/add"' "$page"
 
 curl --insecure --fail --silent --show-error \
     -c "$cookie" "$base/user/login" >"$page"
