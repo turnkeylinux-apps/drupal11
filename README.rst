@@ -60,6 +60,45 @@ and on top of that:
 Supervised Manual Drupal Update
 -------------------------------
 
+Security update for Drupal 11.4 sites
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+TurnKey Drupal 11 versions 19.1 and 19.1.1 shipped with Drupal 11.4.14.
+Update immediately if your site still runs that version. Drupal 11.4.15
+fixes a critical information disclosure issue in the core JSON:API module.
+Debian automatic security updates cover system packages. Drupal core is
+updated through Composer.
+
+Back up the database, site files and Composer project before updating.
+From a root shell on a standard TurnKey Drupal 11.4 installation, run::
+
+    cd /var/www/drupal10
+    turnkey-composer update \
+      drupal/core-recommended:11.4.15 \
+      drupal/core-composer-scaffold:11.4.15 \
+      drupal/core-project-message:11.4.15 \
+      drupal/core-recipe-unpack:11.4.15 \
+      composer/installers 'symfony/cache:^7.4.27' \
+      --with-all-dependencies --no-dev --no-interaction
+    turnkey-drush updatedb -y
+    turnkey-drush cr
+    turnkey-drush status --field=drupal-version
+    turnkey-composer audit --locked --no-dev
+
+The version command should report 11.4.15. These Composer constraints apply
+only to this update. For a customized site or a site on another Drupal
+branch, use its normal deployment workflow and select the fixed version
+listed in the `Drupal security advisory`_.
+
+If JSON:API or GraphQL was enabled before the update, follow the `Drupal
+Security Team's remediation guidance`_. Update any installed GraphQL module,
+review logs for possible disclosure and rotate secrets that may have been
+exposed. If you must defer the update, Drupal advises uninstalling JSON:API
+temporarily where feasible.
+
+Routine updates
+~~~~~~~~~~~~~~~
+
 It is possible to check for and install updates from the Drupal Admin
 UI:: **Admin > Reports > Available Updates**
 
@@ -117,3 +156,5 @@ Credentials *(passwords set at first boot)*
 .. _Drupal Upgrade docs: https://www.drupal.org/docs/updating-drupal
 .. _Drupal 10 to 11 upgrade guide: https://www.drupal.org/docs/upgrading-drupal/upgrading-drupal/how-to-upgrade-from-drupal-10-to-drupal-11
 .. _Composer to update from the commandline: https://www.drupal.org/docs/updating-drupal/updating-drupal-core-via-composer
+.. _Drupal security advisory: https://classic.drupal.org/sa-core-2026-020
+.. _Drupal Security Team's remediation guidance: https://classic.drupal.org/psa-2026-12-21
