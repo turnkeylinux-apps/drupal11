@@ -1,3 +1,12 @@
+turnkey-drupal11-19.1.2 (1) turnkey; urgency=high
+
+  * Update Drupal core to 11.4.15 for SA-CORE-2026-020 (CVE-2026-154269),
+    a critical information disclosure issue in Drupal's JSON:API module.
+  * Existing sites need a supervised Composer update. See the manual Drupal
+    update instructions in README.rst.
+
+ -- Liraz Siri <liraz@liraz.org>  Tue, 22 Dec 2026 04:55:00 +0000
+
 turnkey-drupal11-19.1.1 (1) turnkey; urgency=high
 
   * Generate a unique machine ID when a fresh installation starts, so
