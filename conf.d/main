@@ -33,7 +33,7 @@ cd $WEBROOT
 
 # Resolve core and the bundled modules together on the Drupal 11.4 security
 # branch. The upstream project's ^11.4 constraints also allow later minors.
-turnkey-composer require --no-interaction --update-no-dev \
+turnkey-composer require --no-interaction --no-update \
     drupal/core-composer-scaffold:~11.4.15 \
     drupal/core-project-message:~11.4.15 \
     drupal/core-recipe-unpack:~11.4.15 \
@@ -45,6 +45,7 @@ turnkey-composer require --no-interaction --update-no-dev \
     drupal/imce:3.1.5 \
     drupal/pathauto:1.15.0 \
     drupal/token:1.17.0
+turnkey-composer update --no-dev --no-interaction --with 'symfony/cache:^7.4.27'
 
 CONF=$WEBROOT/web/sites/default/settings.php
 cp $WEBROOT/web/sites/default/default.settings.php $CONF
